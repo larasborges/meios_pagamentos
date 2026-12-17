@@ -2,19 +2,16 @@ table fPagamentosMensal
 	lineageTag: febd9f73-5a1e-4b6e-8105-2abb4064e2d7
 
 	measure 'Valor Pix (R$ tri)' = DIVIDE(SUM(fPagamentosMensal[valorPix]), 1000000)
+		formatString: #,0.00
 		lineageTag: bcd93fc7-0ddf-48c6-9569-2fdee851868e
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
-
 	measure 'Valor TED (R$ tri)' = DIVIDE(SUM(fPagamentosMensal[valorTED]), 1000000)
+		formatString: #,0.00
 		lineageTag: 9df8beb8-a324-4dee-825e-370e7ef41a1f
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
-
 	measure 'Pix % da TED' = DIVIDE(SUM(fPagamentosMensal[valorPix]), SUM(fPagamentosMensal[valorTED]))
+		formatString: 0.0%
 		lineageTag: 3441047b-6a47-4e1e-86aa-b6625448eb85
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'Participação Pix' =
 			
@@ -23,7 +20,7 @@ table fPagamentosMensal
 			    SUM(fPagamentosMensal[valorPix]) + SUM(fPagamentosMensal[valorTED]) + SUM(fPagamentosMensal[valorBoleto])
 			        + SUM(fPagamentosMensal[valorCheque]) + SUM(fPagamentosMensal[valorDOC]) + SUM(fPagamentosMensal[valorTEC])
 			)
-		formatString: 0.00%;-0.00%;0.00%
+		formatString: 0.0%
 		lineageTag: cb5f4444-d1a0-48bf-8cb1-5cee27371997
 
 	measure 'Última Data' = MAX(fPagamentosMensal[Data])
@@ -34,39 +31,53 @@ table fPagamentosMensal
 			
 			VAR ult = [Última Data]
 			RETURN CALCULATE([Pix % da TED], fPagamentosMensal[Data] = ult)
+		formatString: 0.0%
 		lineageTag: cc490e53-39ae-4c3d-b433-c4f7ec4440e2
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
-
 	measure 'Ticket Pix (R$)' = DIVIDE(SUM(fPagamentosMensal[valorPix]) * 1000, SUM(fPagamentosMensal[quantidadePix]))
+		formatString: "R$" #,0
 		lineageTag: b1416eb6-7df2-45b4-8423-205c847db8a0
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
-
 	measure 'Ticket TED (R$)' = DIVIDE(SUM(fPagamentosMensal[valorTED]) * 1000, SUM(fPagamentosMensal[quantidadeTED]))
+		formatString: "R$" #,0
 		lineageTag: a4af4552-b666-4a4a-8d99-3fd3f34b9809
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'Var. Qtd TED desde nov/20' =
 			
 			VAR ult = [Última Data]
-			VAR base = CALCULATE(SUM(fPagamentosMensal[quantidadeTED]), fPagamentosMensal[Data] = DATE(2020, 11, 1))
+			VAR base = CALCULATE(SUM(fPagamentosMensal[quantidadeTED]), REMOVEFILTERS(fPagamentosMensal), fPagamentosMensal[Data] = DATE(2020, 11, 1))
 			VAR atual = CALCULATE(SUM(fPagamentosMensal[quantidadeTED]), fPagamentosMensal[Data] = ult)
 			RETURN DIVIDE(atual, base) - 1
+		formatString: 0%
 		lineageTag: 73d6a7ef-e7f1-484a-bd23-e2583b194d7b
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
-
 	measure 'Valor Boleto' = SUM(fPagamentosMensal[valorBoleto])
+		formatString: #,0
 		lineageTag: 9df8397d-bc1d-4a93-836e-82e4f896088c
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
-
 	measure 'Valor Outros' = SUM(fPagamentosMensal[valorCheque]) + SUM(fPagamentosMensal[valorDOC]) + SUM(fPagamentosMensal[valorTEC])
+		formatString: #,0
 		lineageTag: aa554200-4e34-4e75-b068-4e3deb868025
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
+	measure 'Valor Pix' = SUM(fPagamentosMensal[valorPix])
+		formatString: #,0
+		lineageTag: 60b8eb03-ccdd-4d70-af34-2ab507c82229
+
+	measure 'Valor TED' = SUM(fPagamentosMensal[valorTED])
+		formatString: #,0
+		lineageTag: f4c4a208-ae90-4a9c-8410-7004d54b5551
+
+	measure 'Participação Pix (últ. mês)' =
+			VAR ult = [Última Data]
+			RETURN CALCULATE([Participação Pix], fPagamentosMensal[Data] = ult)
+		formatString: 0%
+		lineageTag: 95a4efca-be2a-433e-a50c-a5af7fee3e36
+
+	measure 'Ticket Pix (R$, últ. mês)' =
+			VAR ult = [Última Data]
+			RETURN CALCULATE([Ticket Pix (R$)], fPagamentosMensal[Data] = ult)
+		formatString: "R$" #,0
+		lineageTag: 964afb9f-dc12-4008-be2f-7d56e16aadec
 
 	column AnoMes
 		dataType: string
@@ -78,7 +89,7 @@ table fPagamentosMensal
 
 	column Data
 		dataType: dateTime
-		formatString: Long Date
+		formatString: mmmm" de "yyyy
 		lineageTag: 45fac905-4106-49be-9263-5f4a55164147
 		summarizeBy: none
 		sourceColumn: Data
@@ -91,6 +102,8 @@ table fPagamentosMensal
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
 
 	column quantidadePix
 		dataType: double
@@ -211,6 +224,14 @@ table fPagamentosMensal
 		annotation SummarizationSetBy = Automatic
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Ano = YEAR(fPagamentosMensal[Data])
+		dataType: int64
+		formatString: 0
+		lineageTag: 1145bc34-862a-4497-a7af-b2a2a26766dc
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
 
 	partition fPagamentosMensal = m
 		mode: import

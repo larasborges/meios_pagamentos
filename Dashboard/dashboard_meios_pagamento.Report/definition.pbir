@@ -3,7 +3,7 @@
   "version": "4.0",
   "datasetReference": {
     "byPath": {
-      "path": "../data_meios_pagamento.SemanticModel"
+      "path": "../../Data/data_meios_pagamento.SemanticModel"
     }
   }
 }
