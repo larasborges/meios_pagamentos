@@ -1,0 +1,237 @@
+table fPagamentosMensal
+	lineageTag: febd9f73-5a1e-4b6e-8105-2abb4064e2d7
+
+	measure 'Valor Pix (R$ tri)' = DIVIDE(SUM(fPagamentosMensal[valorPix]), 1000000)
+		lineageTag: bcd93fc7-0ddf-48c6-9569-2fdee851868e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Valor TED (R$ tri)' = DIVIDE(SUM(fPagamentosMensal[valorTED]), 1000000)
+		lineageTag: 9df8beb8-a324-4dee-825e-370e7ef41a1f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Pix % da TED' = DIVIDE(SUM(fPagamentosMensal[valorPix]), SUM(fPagamentosMensal[valorTED]))
+		lineageTag: 3441047b-6a47-4e1e-86aa-b6625448eb85
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Participação Pix' =
+			
+			DIVIDE(
+			    SUM(fPagamentosMensal[valorPix]),
+			    SUM(fPagamentosMensal[valorPix]) + SUM(fPagamentosMensal[valorTED]) + SUM(fPagamentosMensal[valorBoleto])
+			        + SUM(fPagamentosMensal[valorCheque]) + SUM(fPagamentosMensal[valorDOC]) + SUM(fPagamentosMensal[valorTEC])
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: cb5f4444-d1a0-48bf-8cb1-5cee27371997
+
+	measure 'Última Data' = MAX(fPagamentosMensal[Data])
+		formatString: General Date
+		lineageTag: 400b9cc7-b559-4581-be2d-78a2d6f968f9
+
+	measure 'Pix % da TED (últ. mês)' =
+			
+			VAR ult = [Última Data]
+			RETURN CALCULATE([Pix % da TED], fPagamentosMensal[Data] = ult)
+		lineageTag: cc490e53-39ae-4c3d-b433-c4f7ec4440e2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Ticket Pix (R$)' = DIVIDE(SUM(fPagamentosMensal[valorPix]) * 1000, SUM(fPagamentosMensal[quantidadePix]))
+		lineageTag: b1416eb6-7df2-45b4-8423-205c847db8a0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Ticket TED (R$)' = DIVIDE(SUM(fPagamentosMensal[valorTED]) * 1000, SUM(fPagamentosMensal[quantidadeTED]))
+		lineageTag: a4af4552-b666-4a4a-8d99-3fd3f34b9809
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Var. Qtd TED desde nov/20' =
+			
+			VAR ult = [Última Data]
+			VAR base = CALCULATE(SUM(fPagamentosMensal[quantidadeTED]), fPagamentosMensal[Data] = DATE(2020, 11, 1))
+			VAR atual = CALCULATE(SUM(fPagamentosMensal[quantidadeTED]), fPagamentosMensal[Data] = ult)
+			RETURN DIVIDE(atual, base) - 1
+		lineageTag: 73d6a7ef-e7f1-484a-bd23-e2583b194d7b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Valor Boleto' = SUM(fPagamentosMensal[valorBoleto])
+		lineageTag: 9df8397d-bc1d-4a93-836e-82e4f896088c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Valor Outros' = SUM(fPagamentosMensal[valorCheque]) + SUM(fPagamentosMensal[valorDOC]) + SUM(fPagamentosMensal[valorTEC])
+		lineageTag: aa554200-4e34-4e75-b068-4e3deb868025
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column AnoMes
+		dataType: string
+		lineageTag: 5389a450-d05c-41fe-9835-257f0ceba2ce
+		summarizeBy: none
+		sourceColumn: AnoMes
+
+		annotation SummarizationSetBy = Automatic
+
+	column Data
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 45fac905-4106-49be-9263-5f4a55164147
+		summarizeBy: none
+		sourceColumn: Data
+
+		variation Variation
+			isDefault
+			relationship: 03fc97cf-925c-4c21-bf64-c6be619ded74
+			defaultHierarchy: LocalDateTable_b1dc83fb-74bb-4187-a9fd-7363c4cccabe.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column quantidadePix
+		dataType: double
+		lineageTag: 8270a49d-82ad-442a-b459-32f6f226355f
+		summarizeBy: sum
+		sourceColumn: quantidadePix
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column valorPix
+		dataType: double
+		lineageTag: fd68bdb4-8bce-421f-9987-0dd4cca8a491
+		summarizeBy: sum
+		sourceColumn: valorPix
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column quantidadeTED
+		dataType: double
+		lineageTag: b7ac128e-bb07-4ac6-b480-81605e99d7ce
+		summarizeBy: sum
+		sourceColumn: quantidadeTED
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column valorTED
+		dataType: double
+		lineageTag: c10bc5ad-99b5-4224-92e1-7a0110eb1364
+		summarizeBy: sum
+		sourceColumn: valorTED
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column quantidadeTEC
+		dataType: double
+		lineageTag: d228872d-95b8-4158-b336-1d10b1367cac
+		summarizeBy: sum
+		sourceColumn: quantidadeTEC
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column valorTEC
+		dataType: double
+		lineageTag: ad888fbc-ca39-4613-a359-37d7c4df8fda
+		summarizeBy: sum
+		sourceColumn: valorTEC
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column quantidadeCheque
+		dataType: double
+		lineageTag: ffe78261-86cb-4def-8a7b-9a8f323db63b
+		summarizeBy: sum
+		sourceColumn: quantidadeCheque
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column valorCheque
+		dataType: double
+		lineageTag: de89c832-822e-4b46-9ef9-c39d3fc06bdb
+		summarizeBy: sum
+		sourceColumn: valorCheque
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column quantidadeBoleto
+		dataType: double
+		lineageTag: 3410cfbf-6741-4065-9db5-8ac73d585574
+		summarizeBy: sum
+		sourceColumn: quantidadeBoleto
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column valorBoleto
+		dataType: double
+		lineageTag: 6fbc5f39-1496-4a6c-ae06-07f550f1bc78
+		summarizeBy: sum
+		sourceColumn: valorBoleto
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column quantidadeDOC
+		dataType: double
+		lineageTag: 1f3dc868-992d-403f-8443-cd1114a03d9e
+		summarizeBy: sum
+		sourceColumn: quantidadeDOC
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column valorDOC
+		dataType: double
+		lineageTag: cd69f368-af77-4cc8-beb4-c843af3755e0
+		summarizeBy: sum
+		sourceColumn: valorDOC
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fPagamentosMensal = m
+		mode: import
+		source =
+				let
+				    Fonte = Json.Document(Web.Contents("https://olinda.bcb.gov.br/olinda/servico/MPV_DadosAbertos/versao/v1/odata/MeiosdePagamentosMensalDA(AnoMes=@AnoMes)?@AnoMes='202001'&$format=json")),
+				    #"Convertido para Tabela" = Table.FromRecords({Fonte}),
+				    #"value Expandido" = Table.ExpandListColumn(#"Convertido para Tabela", "value"),
+				    #"value Expandido1" = Table.ExpandRecordColumn(#"value Expandido", "value", {"AnoMes", "quantidadePix", "valorPix", "quantidadeTED", "valorTED", "quantidadeTEC", "valorTEC", "quantidadeCheque", "valorCheque", "quantidadeBoleto", "valorBoleto", "quantidadeDOC", "valorDOC"}, {"value.AnoMes", "value.quantidadePix", "value.valorPix", "value.quantidadeTED", "value.valorTED", "value.quantidadeTEC", "value.valorTEC", "value.quantidadeCheque", "value.valorCheque", "value.quantidadeBoleto", "value.valorBoleto", "value.quantidadeDOC", "value.valorDOC"}),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"value Expandido1",{{"value.quantidadePix", type number}, {"value.valorPix", type number}, {"value.quantidadeTED", type number}, {"value.valorTED", type number}, {"value.quantidadeTEC", type number}, {"value.valorTEC", type number}, {"value.quantidadeCheque", type number}, {"value.valorCheque", type number}, {"value.quantidadeBoleto", type number}, {"value.valorBoleto", type number}, {"value.quantidadeDOC", type number}, {"value.valorDOC", type number}}),
+				    #"Colunas Removidas" = Table.RemoveColumns(#"Tipo Alterado",{"@odata.context"}),
+				    #"Colunas Renomeadas" = Table.RenameColumns(#"Colunas Removidas",{{"value.AnoMes", "AnoMes"}, {"value.quantidadePix", "quantidadePix"}, {"value.valorPix", "valorPix"}, {"value.quantidadeTED", "quantidadeTED"}, {"value.valorTED", "valorTED"}, {"value.quantidadeTEC", "quantidadeTEC"}, {"value.valorTEC", "valorTEC"}, {"value.quantidadeCheque", "quantidadeCheque"}, {"value.valorCheque", "valorCheque"}, {"value.quantidadeBoleto", "quantidadeBoleto"}, {"value.valorBoleto", "valorBoleto"}, {"value.quantidadeDOC", "quantidadeDOC"}, {"value.valorDOC", "valorDOC"}}),
+				    #"Personalização Adicionada" = Table.AddColumn(#"Colunas Renomeadas", "Data", each #date(Number.From(Text.Start(Text.From([AnoMes]), 4)), Number.From(Text.End(Text.From([AnoMes]), 2)), 1)),
+				    #"Tipo Alterado1" = Table.TransformColumnTypes(#"Personalização Adicionada",{{"Data", type date}}),
+				    #"Colunas Reordenadas" = Table.ReorderColumns(#"Tipo Alterado1",{"AnoMes", "Data", "quantidadePix", "valorPix", "quantidadeTED", "valorTED", "quantidadeTEC", "valorTEC", "quantidadeCheque", "valorCheque", "quantidadeBoleto", "valorBoleto", "quantidadeDOC", "valorDOC"})
+				in
+				    #"Colunas Reordenadas"
+
+	changedProperty = Name
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "data_meios_pagamento"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "cf99580b-9c66-4812-9278-6119ed14951e"
+  }
+}

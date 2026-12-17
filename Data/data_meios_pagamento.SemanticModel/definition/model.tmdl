@@ -1,0 +1,20 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["fPagamentosMensal"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table fPagamentosMensal
+ref table DateTableTemplate_da225f25-28d9-40ea-bf53-bb4eff69dfc0
+ref table LocalDateTable_b1dc83fb-74bb-4187-a9fd-7363c4cccabe
+
+ref cultureInfo pt-BR
+

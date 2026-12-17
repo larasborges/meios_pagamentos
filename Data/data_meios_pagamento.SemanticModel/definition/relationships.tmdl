@@ -1,0 +1,5 @@
+relationship 03fc97cf-925c-4c21-bf64-c6be619ded74
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fPagamentosMensal.Data
+	toColumn: LocalDateTable_b1dc83fb-74bb-4187-a9fd-7363c4cccabe.Date
+
