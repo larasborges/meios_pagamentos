@@ -50,6 +50,12 @@ Dashboard/  ── relatório sem dados próprios (só visual)
 - **Power BI como código.** O projeto usa o formato PBIP, com o modelo em TMDL e o relatório em PBIR (arquivos de texto). Toda alteração de medida ou visual aparece no histórico do Git.
 - **Cache fora do repositório.** O `.gitignore` exclui `cache.abf` e `localSettings.json`.
 
+## Documentação e governança
+
+- Cada medida e coluna tem **descrição, pasta de exibição, formato e visibilidade definidos no próprio modelo** (arquivos TMDL), que é a fonte da verdade.
+- O **[dicionário de medidas e colunas](docs/dicionario_de_medidas.md)** é gerado a partir do modelo pelo script `docs/gerar_dicionario.py`, então documento e modelo não ficam desatualizados um em relação ao outro. Para atualizar: `python docs/gerar_dicionario.py`.
+- Medidas organizadas em pastas: `1 - Base` (ocultas, alimentam as demais), `2 - Volume`, `3 - Indicadores`, `4 - Último mês` e `9 - Auxiliares` (ocultas).
+
 ## Medidas principais
 
 | Medida | O que calcula |
@@ -72,7 +78,9 @@ meios_pagamentos/
 │   ├── dashboard_meios_pagamento.pbip
 │   └── dashboard_meios_pagamento.Report/     # dashboard (PBIR), ligado ao modelo de Data/
 └── docs/
-    └── dashboard.png
+    ├── dashboard.png
+    ├── dicionario_de_medidas.md     # gerado automaticamente a partir do modelo
+    └── gerar_dicionario.py          # script que gera o dicionário
 ```
 
 ## Como reproduzir

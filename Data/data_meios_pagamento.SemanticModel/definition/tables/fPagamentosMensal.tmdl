@@ -1,18 +1,31 @@
 table fPagamentosMensal
 	lineageTag: febd9f73-5a1e-4b6e-8105-2abb4064e2d7
 
+	/// Volume financeiro do Pix em R$ trilhões. Converte a unidade da fonte (R$ milhões) para leitura nos gráficos.
 	measure 'Valor Pix (R$ tri)' = DIVIDE(SUM(fPagamentosMensal[valorPix]), 1000000)
 		formatString: #,0.00
+		displayFolder: Medidas\2 - Volume
 		lineageTag: bcd93fc7-0ddf-48c6-9569-2fdee851868e
 
+		annotation Doc_Passos = [["SUM(valorPix)", "Total do Pix no contexto, em R$ milhões."], ["DIVIDE(..., 1000000)", "Divide por 1 milhão para converter de R$ milhões para R$ trilhões."]]
+
+	/// Volume financeiro da TED em R$ trilhões. Converte a unidade da fonte (R$ milhões) para leitura nos gráficos.
 	measure 'Valor TED (R$ tri)' = DIVIDE(SUM(fPagamentosMensal[valorTED]), 1000000)
 		formatString: #,0.00
+		displayFolder: Medidas\2 - Volume
 		lineageTag: 9df8beb8-a324-4dee-825e-370e7ef41a1f
 
+		annotation Doc_Passos = [["SUM(valorTED)", "Total da TED no contexto, em R$ milhões."], ["DIVIDE(..., 1000000)", "Divide por 1 milhão para converter de R$ milhões para R$ trilhões."]]
+
+	/// Valor movimentado pelo Pix dividido pelo valor movimentado por TED no período. Acima de 100% significa que o Pix movimentou mais dinheiro que a TED.
 	measure 'Pix % da TED' = DIVIDE(SUM(fPagamentosMensal[valorPix]), SUM(fPagamentosMensal[valorTED]))
 		formatString: 0.0%
+		displayFolder: Medidas\3 - Indicadores
 		lineageTag: 3441047b-6a47-4e1e-86aa-b6625448eb85
 
+		annotation Doc_Passos = [["SUM(valorPix)", "Numerador: valor total do Pix no contexto."], ["SUM(valorTED)", "Denominador: valor total da TED no mesmo contexto."], ["DIVIDE", "Faz a divisão e retorna BLANK se a TED for zero, evitando erro."]]
+
+	/// Fatia do Pix no valor total movimentado pelos meios da base (Pix, TED, boleto, cheque, DOC e TEC). Pix, TED, boleto e outros somam 100%.
 	measure 'Participação Pix' =
 			
 			DIVIDE(
@@ -21,27 +34,48 @@ table fPagamentosMensal
 			        + SUM(fPagamentosMensal[valorCheque]) + SUM(fPagamentosMensal[valorDOC]) + SUM(fPagamentosMensal[valorTEC])
 			)
 		formatString: 0.0%
+		displayFolder: Medidas\3 - Indicadores
 		lineageTag: cb5f4444-d1a0-48bf-8cb1-5cee27371997
 
+		annotation Doc_Passos = [["SUM(valorPix)", "Numerador: valor do Pix no contexto."], ["Soma dos seis meios", "Denominador: valor total de todos os meios da base."], ["DIVIDE", "Calcula a participação, com BLANK se o total for zero."]]
+
+	/// Último mês disponível no contexto atual. Medida auxiliar usada pelas medidas de último mês; o resultado é guardado em variável porque o CALCULATE não aceita medida direto no filtro.
 	measure 'Última Data' = MAX(fPagamentosMensal[Data])
 		formatString: General Date
+		displayFolder: Medidas\9 - Auxiliares
+		isHidden
 		lineageTag: 400b9cc7-b559-4581-be2d-78a2d6f968f9
 
+		annotation Doc_Passos = [["MAX(Data)", "Retorna a maior data do contexto (o mês mais recente do filtro)."]]
+
+	/// Pix % da TED calculado só no último mês do período filtrado. Usado nos cartões de KPI; sem filtro, mostra o mês mais recente da base.
 	measure 'Pix % da TED (últ. mês)' =
 			
 			VAR ult = [Última Data]
 			RETURN CALCULATE([Pix % da TED], fPagamentosMensal[Data] = ult)
 		formatString: 0.0%
+		displayFolder: Medidas\4 - Último mês
 		lineageTag: cc490e53-39ae-4c3d-b433-c4f7ec4440e2
 
+		annotation Doc_Passos = [["VAR ult", "Guarda o último mês do período filtrado."], ["CALCULATE(..., Data = ult)", "Recalcula Pix % da TED restringindo o contexto a esse mês."]]
+
+	/// Valor médio por transação Pix, em reais. A fonte traz valor em R$ milhões e quantidade em milhares, por isso o fator 1.000.
 	measure 'Ticket Pix (R$)' = DIVIDE(SUM(fPagamentosMensal[valorPix]) * 1000, SUM(fPagamentosMensal[quantidadePix]))
 		formatString: "R$" #,0
+		displayFolder: Medidas\3 - Indicadores
 		lineageTag: b1416eb6-7df2-45b4-8423-205c847db8a0
 
+		annotation Doc_Passos = [["SUM(valorPix) * 1000", "Converte o valor de R$ milhões para R$ mil, na mesma escala da quantidade (milhares)."], ["SUM(quantidadePix)", "Quantidade de transações Pix, em milhares."], ["DIVIDE", "Resultado em reais por transação; BLANK quando não há transações (antes de nov/2020)."]]
+
+	/// Valor médio por TED, em reais. A fonte traz valor em R$ milhões e quantidade em milhares, por isso o fator 1.000.
 	measure 'Ticket TED (R$)' = DIVIDE(SUM(fPagamentosMensal[valorTED]) * 1000, SUM(fPagamentosMensal[quantidadeTED]))
 		formatString: "R$" #,0
+		displayFolder: Medidas\3 - Indicadores
 		lineageTag: a4af4552-b666-4a4a-8d99-3fd3f34b9809
 
+		annotation Doc_Passos = [["SUM(valorTED) * 1000", "Converte o valor de R$ milhões para R$ mil, na mesma escala da quantidade (milhares)."], ["SUM(quantidadeTED)", "Quantidade de TEDs, em milhares."], ["DIVIDE", "Resultado em reais por TED."]]
+
+	/// Variação da quantidade de TEDs do último mês do período em relação a nov/2020, mês de lançamento do Pix. Valor negativo indica queda.
 	measure 'Var. Qtd TED desde nov/20' =
 			
 			VAR ult = [Última Data]
@@ -49,36 +83,68 @@ table fPagamentosMensal
 			VAR atual = CALCULATE(SUM(fPagamentosMensal[quantidadeTED]), fPagamentosMensal[Data] = ult)
 			RETURN DIVIDE(atual, base) - 1
 		formatString: 0%;-0%;0%
+		displayFolder: Medidas\3 - Indicadores
 		lineageTag: 73d6a7ef-e7f1-484a-bd23-e2583b194d7b
 
+		annotation Doc_Passos = [["VAR ult", "Guarda o último mês do período filtrado (medida Última Data)."], ["VAR base", "Quantidade de TEDs em nov/2020. REMOVEFILTERS ignora o filtro de ano, para a base ser sempre a mesma."], ["VAR atual", "Quantidade de TEDs no último mês do período."], ["RETURN DIVIDE(atual, base) - 1", "Variação percentual entre o último mês e nov/2020."]]
+
+	/// Soma do volume financeiro pago por boleto no período, em R$ milhões (unidade da fonte).
 	measure 'Valor Boleto' = SUM(fPagamentosMensal[valorBoleto])
 		formatString: #,0
+		displayFolder: Medidas\1 - Base
+		isHidden
 		lineageTag: 9df8397d-bc1d-4a93-836e-82e4f896088c
 
+		annotation Doc_Passos = [["SUM(valorBoleto)", "Soma o valor de boletos de todos os meses do contexto."]]
+
+	/// Soma do volume financeiro de cheque, DOC e TEC no período, em R$ milhões. Agrupa os meios residuais para o gráfico de participação.
 	measure 'Valor Outros' = SUM(fPagamentosMensal[valorCheque]) + SUM(fPagamentosMensal[valorDOC]) + SUM(fPagamentosMensal[valorTEC])
 		formatString: #,0
+		displayFolder: Medidas\1 - Base
+		isHidden
 		lineageTag: aa554200-4e34-4e75-b068-4e3deb868025
 
+		annotation Doc_Passos = [["SUM(valorCheque) + SUM(valorDOC) + SUM(valorTEC)", "Soma os três meios de menor peso em uma única série."]]
+
+	/// Soma do volume financeiro movimentado pelo Pix no período, em R$ milhões (unidade da fonte). Base das medidas de valor e do gráfico de participação.
 	measure 'Valor Pix' = SUM(fPagamentosMensal[valorPix])
 		formatString: #,0
+		displayFolder: Medidas\1 - Base
+		isHidden
 		lineageTag: 60b8eb03-ccdd-4d70-af34-2ab507c82229
 
+		annotation Doc_Passos = [["SUM(valorPix)", "Soma o valor do Pix de todos os meses do contexto (filtros e eixo do visual)."]]
+
+	/// Soma do volume financeiro transferido por TED no período, em R$ milhões (unidade da fonte).
 	measure 'Valor TED' = SUM(fPagamentosMensal[valorTED])
 		formatString: #,0
+		displayFolder: Medidas\1 - Base
+		isHidden
 		lineageTag: f4c4a208-ae90-4a9c-8410-7004d54b5551
 
+		annotation Doc_Passos = [["SUM(valorTED)", "Soma o valor da TED de todos os meses do contexto."]]
+
+	/// Participação do Pix calculada só no último mês do período filtrado. Usado nos cartões de KPI.
 	measure 'Participação Pix (últ. mês)' =
 			VAR ult = [Última Data]
 			RETURN CALCULATE([Participação Pix], fPagamentosMensal[Data] = ult)
 		formatString: 0%;-0%;0%
+		displayFolder: Medidas\4 - Último mês
 		lineageTag: 95a4efca-be2a-433e-a50c-a5af7fee3e36
 
+		annotation Doc_Passos = [["VAR ult", "Guarda o último mês do período filtrado."], ["CALCULATE(..., Data = ult)", "Recalcula a Participação Pix restringindo o contexto a esse mês."]]
+
+	/// Ticket médio do Pix no último mês do período filtrado, em reais. Usado nos cartões de KPI.
 	measure 'Ticket Pix (R$, últ. mês)' =
 			VAR ult = [Última Data]
 			RETURN CALCULATE([Ticket Pix (R$)], fPagamentosMensal[Data] = ult)
 		formatString: "R$" #,0
+		displayFolder: Medidas\4 - Último mês
 		lineageTag: 964afb9f-dc12-4008-be2f-7d56e16aadec
 
+		annotation Doc_Passos = [["VAR ult", "Guarda o último mês do período filtrado."], ["CALCULATE(..., Data = ult)", "Recalcula o Ticket Pix restringindo o contexto a esse mês."]]
+
+	/// Ano e mês de referência no formato AAAAMM, como vem da API do Banco Central.
 	column AnoMes
 		dataType: string
 		lineageTag: 5389a450-d05c-41fe-9835-257f0ceba2ce
@@ -87,6 +153,7 @@ table fPagamentosMensal
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Primeiro dia do mês de referência, criado a partir de AnoMes no Power Query. Eixo de tempo dos gráficos.
 	column Data
 		dataType: dateTime
 		formatString: mmmm" de "yyyy
@@ -105,6 +172,7 @@ table fPagamentosMensal
 
 		annotation PBI_FormatHint = {"isDateTimeCustom":true}
 
+	/// Quantidade (em milhares) de transações Pix liquidadas no mês.
 	column quantidadePix
 		dataType: double
 		lineageTag: 8270a49d-82ad-442a-b459-32f6f226355f
@@ -115,6 +183,7 @@ table fPagamentosMensal
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
+	/// Volume financeiro (R$ milhões) das transações Pix liquidadas no mês.
 	column valorPix
 		dataType: double
 		lineageTag: fd68bdb4-8bce-421f-9987-0dd4cca8a491
@@ -125,6 +194,7 @@ table fPagamentosMensal
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
+	/// Quantidade (em milhares) de TEDs realizadas no mês.
 	column quantidadeTED
 		dataType: double
 		lineageTag: b7ac128e-bb07-4ac6-b480-81605e99d7ce
@@ -135,6 +205,7 @@ table fPagamentosMensal
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
+	/// Montante financeiro (R$ milhões) transferido por TED no mês.
 	column valorTED
 		dataType: double
 		lineageTag: c10bc5ad-99b5-4224-92e1-7a0110eb1364
@@ -145,6 +216,7 @@ table fPagamentosMensal
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
+	/// Quantidade (em milhares) de TECs no mês. Meio descontinuado, zerado desde mar/2024.
 	column quantidadeTEC
 		dataType: double
 		lineageTag: d228872d-95b8-4158-b336-1d10b1367cac
@@ -155,6 +227,7 @@ table fPagamentosMensal
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
+	/// Montante financeiro (R$ milhões) de TECs no mês.
 	column valorTEC
 		dataType: double
 		lineageTag: ad888fbc-ca39-4613-a359-37d7c4df8fda
@@ -165,6 +238,7 @@ table fPagamentosMensal
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
+	/// Quantidade (em milhares) de cheques compensados no mês.
 	column quantidadeCheque
 		dataType: double
 		lineageTag: ffe78261-86cb-4def-8a7b-9a8f323db63b
@@ -175,6 +249,7 @@ table fPagamentosMensal
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
+	/// Montante financeiro (R$ milhões) de cheques compensados no mês.
 	column valorCheque
 		dataType: double
 		lineageTag: de89c832-822e-4b46-9ef9-c39d3fc06bdb
@@ -185,6 +260,7 @@ table fPagamentosMensal
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
+	/// Quantidade (em milhares) de boletos pagos no mês.
 	column quantidadeBoleto
 		dataType: double
 		lineageTag: 3410cfbf-6741-4065-9db5-8ac73d585574
@@ -195,6 +271,7 @@ table fPagamentosMensal
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
+	/// Montante financeiro (R$ milhões) pago por boleto no mês.
 	column valorBoleto
 		dataType: double
 		lineageTag: 6fbc5f39-1496-4a6c-ae06-07f550f1bc78
@@ -205,6 +282,7 @@ table fPagamentosMensal
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
+	/// Quantidade (em milhares) de DOCs no mês. Meio descontinuado, zerado desde mar/2024.
 	column quantidadeDOC
 		dataType: double
 		lineageTag: 1f3dc868-992d-403f-8443-cd1114a03d9e
@@ -215,6 +293,7 @@ table fPagamentosMensal
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
+	/// Montante financeiro (R$ milhões) de DOCs no mês.
 	column valorDOC
 		dataType: double
 		lineageTag: cd69f368-af77-4cc8-beb4-c843af3755e0
@@ -225,6 +304,7 @@ table fPagamentosMensal
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
+	/// Ano do mês de referência (coluna calculada). Usada no filtro de ano.
 	column Ano = YEAR(fPagamentosMensal[Data])
 		dataType: int64
 		formatString: 0
