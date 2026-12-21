@@ -4,10 +4,10 @@
   "position": {
     "x": 1054.2504409171074,
     "y": 10.158730158730158,
-    "z": 3000,
+    "z": 2000,
     "height": 82.398589065255734,
     "width": 209.94708994708995,
-    "tabOrder": 3000
+    "tabOrder": 2000
   },
   "visual": {
     "visualType": "slicer",
@@ -90,6 +90,11 @@
               }
             }
           }
+        }
+      ],
+      "general": [
+        {
+          "properties": {}
         }
       ]
     },
@@ -200,23 +205,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "95d8be61b0ae3072c2cd",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "fPagamentosMensal"
-              }
-            },
-            "Property": "Ano"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
   }
 }

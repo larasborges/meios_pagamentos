@@ -4,10 +4,10 @@
   "position": {
     "x": 828.50088183421508,
     "y": 452.75661375661377,
-    "z": 10000,
+    "z": 9000,
     "height": 216,
     "width": 436,
-    "tabOrder": 10000
+    "tabOrder": 9000
   },
   "visual": {
     "visualType": "hundredPercentStackedAreaChart",
@@ -23,11 +23,11 @@
                       "Entity": "fPagamentosMensal"
                     }
                   },
-                  "Property": "Ano"
+                  "Property": "Data"
                 }
               },
-              "queryRef": "fPagamentosMensal.Ano",
-              "nativeQueryRef": "Ano",
+              "queryRef": "fPagamentosMensal.Data",
+              "nativeQueryRef": "Data",
               "active": true
             }
           ]
@@ -107,7 +107,7 @@
                     "Entity": "fPagamentosMensal"
                   }
                 },
-                "Property": "Ano"
+                "Property": "Data"
               }
             },
             "direction": "Ascending"
@@ -134,7 +134,21 @@
             "axisType": {
               "expr": {
                 "Literal": {
-                  "Value": "'Categorical'"
+                  "Value": "'Scalar'"
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -170,6 +184,13 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }

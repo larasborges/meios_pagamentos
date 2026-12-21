@@ -48,7 +48,7 @@ table fPagamentosMensal
 			VAR base = CALCULATE(SUM(fPagamentosMensal[quantidadeTED]), REMOVEFILTERS(fPagamentosMensal), fPagamentosMensal[Data] = DATE(2020, 11, 1))
 			VAR atual = CALCULATE(SUM(fPagamentosMensal[quantidadeTED]), fPagamentosMensal[Data] = ult)
 			RETURN DIVIDE(atual, base) - 1
-		formatString: 0%
+		formatString: 0%;-0%;0%
 		lineageTag: 73d6a7ef-e7f1-484a-bd23-e2583b194d7b
 
 	measure 'Valor Boleto' = SUM(fPagamentosMensal[valorBoleto])
@@ -70,7 +70,7 @@ table fPagamentosMensal
 	measure 'Participação Pix (últ. mês)' =
 			VAR ult = [Última Data]
 			RETURN CALCULATE([Participação Pix], fPagamentosMensal[Data] = ult)
-		formatString: 0%
+		formatString: 0%;-0%;0%
 		lineageTag: 95a4efca-be2a-433e-a50c-a5af7fee3e36
 
 	measure 'Ticket Pix (R$, últ. mês)' =
